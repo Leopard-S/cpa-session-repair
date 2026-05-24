@@ -1,0 +1,29 @@
+services:
+  cpa-session-repair:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cpa-session-repair
+    restart: unless-stopped
+    init: true
+    shm_size: "1gb"
+    ports:
+      - "${CPA_REPAIR_PORT:-8787}:8787"
+    environment:
+      NODE_ENV: production
+      PORT: 8787
+      TZ: ${TZ:-Asia/Shanghai}
+      CPA_REPAIR_ADMIN_PASSWORD: ${CPA_REPAIR_ADMIN_PASSWORD:?set CPA_REPAIR_ADMIN_PASSWORD in your shell or .env}
+      CPA_REPAIR_LOGIN_MODE: ${CPA_REPAIR_LOGIN_MODE:-protocol-first}
+      CPA_REPAIR_CHROME_PATH: /usr/bin/chromium
+      CPA_REPAIR_COOKIE_SECURE: ${CPA_REPAIR_COOKIE_SECURE:-false}
+      CPA_REPAIR_SESSION_TTL_HOURS: ${CPA_REPAIR_SESSION_TTL_HOURS:-12}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then((response) => { if (!response.ok) process.exit(1); }).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

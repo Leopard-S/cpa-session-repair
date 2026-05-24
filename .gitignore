@@ -1,0 +1,13 @@
+.git
+node_modules
+dist
+.logs
+.playwright-mcp
+.env
+.env.local
+data/
+coverage
+playwright-report
+test-results
+.vite
+*.log
